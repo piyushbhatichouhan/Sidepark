@@ -119,7 +119,10 @@ function LoginForm() {
           )}
 
           {errorMsg && (
-            <div className="mt-4 rounded-lg border border-[var(--sp-danger)]/40 bg-[var(--sp-danger)]/10 px-3 py-2.5 text-xs text-[var(--sp-danger)]">
+            <div
+              role="alert"
+              className="mt-4 rounded-lg border border-[var(--sp-danger)]/40 bg-[var(--sp-danger)]/10 px-3 py-2.5 text-xs text-[var(--sp-danger)]"
+            >
               {errorMsg}
             </div>
           )}
@@ -138,7 +141,7 @@ function LoginForm() {
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={!configured}
                 placeholder="name@example.com"
-                className="mt-1 h-10 w-full rounded-lg border border-[var(--sp-border)] bg-[var(--sp-bg)] px-3 text-sm text-[var(--sp-text)] focus:border-[var(--sp-primary)] focus:outline-none disabled:opacity-50"
+                className="mt-1 h-10 w-full rounded-lg border border-[var(--sp-border)] bg-[var(--sp-bg)] px-3 text-base text-[var(--sp-text)] focus-visible:border-[var(--sp-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sp-primary)] disabled:opacity-50 sm:text-sm"
               />
             </div>
 
@@ -163,7 +166,7 @@ function LoginForm() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   disabled={!configured}
-                  className="h-10 w-full rounded-lg border border-[var(--sp-border)] bg-[var(--sp-bg)] pl-3 pr-10 text-sm text-[var(--sp-text)] focus:border-[var(--sp-primary)] focus:outline-none disabled:opacity-50"
+                  className="h-10 w-full rounded-lg border border-[var(--sp-border)] bg-[var(--sp-bg)] pl-3 pr-10 text-base text-[var(--sp-text)] focus-visible:border-[var(--sp-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sp-primary)] disabled:opacity-50 sm:text-sm"
                 />
                 <button
                   type="button"

@@ -32,6 +32,14 @@ export const NAGPUR_CLUSTERS: Record<ClusterSlug, ClusterMeta> = {
     longitude: 79.0772,
     metroBufferNote: 'Sadar Residency Road commercial junction buffer (illustrative)',
   },
+  itwari: {
+    id: 'itwari',
+    name: 'Itwari',
+    landmark: 'Shahid Chowk / Sarafa Bazaar',
+    latitude: 21.1515,
+    longitude: 79.1060,
+    metroBufferNote: 'Itwari Wholesale & Heritage Market congested-area buffer (illustrative)',
+  },
 };
 
 export interface GeographicLaneSeed {
@@ -397,6 +405,10 @@ export function buildIllustrative3DBuildingsGeoJSON() {
     { lng: 79.0766, lat: 21.1591, w: 0.00035, h: 0.0003, height: 19 },
     { lng: 79.0782, lat: 21.1586, w: 0.0003, h: 0.00032, height: 17 },
     { lng: 79.0760, lat: 21.1575, w: 0.00032, h: 0.00028, height: 15 },
+    // Itwari context blocks (Shahid Chowk / Sarafa Bazaar)
+    { lng: 79.1054, lat: 21.1518, w: 0.00035, h: 0.0003, height: 16 },
+    { lng: 79.1066, lat: 21.1512, w: 0.00032, h: 0.00028, height: 14 },
+    { lng: 79.1058, lat: 21.1506, w: 0.0003, h: 0.00026, height: 18 },
   ];
 
   return {

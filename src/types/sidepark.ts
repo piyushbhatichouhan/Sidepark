@@ -23,7 +23,7 @@ export type ReportSourceType = 'VOLUNTEER' | 'SHOPKEEPER' | 'PUBLIC';
 
 export type ZoneKind = 'GEOGRAPHIC_LANE' | 'DEMONSTRATION_BASELINE';
 
-export type ClusterSlug = 'sitabuldi' | 'dharampeth' | 'sadar';
+export type ClusterSlug = 'sitabuldi' | 'dharampeth' | 'sadar' | 'itwari';
 
 export type LanguageCode = 'en' | 'hi' | 'mr';
 

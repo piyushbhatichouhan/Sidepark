@@ -173,6 +173,156 @@ function MovingTraffic({ mode }: { mode: 'BEFORE' | 'AFTER' }) {
   );
 }
 
+function PersonMesh({
+  position,
+  rotationY = 0,
+  shirtColor = '#456B55',
+  pantsColor = '#1E293B',
+  vestColor,
+  isWalking = false,
+  isGuiding = false,
+  walkRange = [-5, 5],
+  walkSpeed = 1.2,
+}: {
+  position: [number, number, number];
+  rotationY?: number;
+  shirtColor?: string;
+  pantsColor?: string;
+  vestColor?: string;
+  isWalking?: boolean;
+  isGuiding?: boolean;
+  walkRange?: [number, number];
+  walkSpeed?: number;
+}) {
+  const groupRef = useRef<THREE.Group | null>(null);
+  const leftArmRef = useRef<THREE.Group | null>(null);
+  const rightArmRef = useRef<THREE.Group | null>(null);
+  const leftLegRef = useRef<THREE.Group | null>(null);
+  const rightLegRef = useRef<THREE.Group | null>(null);
+
+  useFrame((state) => {
+    const t = state.clock.elapsedTime;
+    if (isWalking && groupRef.current) {
+      const span = walkRange[1] - walkRange[0];
+      const pingPong = ((t * walkSpeed) % (span * 2));
+      const xPos =
+        pingPong <= span
+          ? walkRange[0] + pingPong
+          : walkRange[1] - (pingPong - span);
+      const dir = pingPong <= span ? 1 : -1;
+      groupRef.current.position.x = xPos;
+      groupRef.current.rotation.y = dir > 0 ? Math.PI / 2 : -Math.PI / 2;
+
+      const swing = Math.sin(t * 5.2) * 0.45;
+      if (leftLegRef.current) leftLegRef.current.rotation.x = swing;
+      if (rightLegRef.current) rightLegRef.current.rotation.x = -swing;
+      if (leftArmRef.current) leftArmRef.current.rotation.x = -swing * 0.7;
+      if (rightArmRef.current) rightArmRef.current.rotation.x = swing * 0.7;
+    } else if (isGuiding && rightArmRef.current) {
+      rightArmRef.current.rotation.z = -0.75 + Math.sin(t * 3.0) * 0.25;
+      rightArmRef.current.rotation.x = -0.35;
+    }
+  });
+
+  return (
+    <group ref={groupRef} position={position} rotation={[0, rotationY, 0]}>
+      {/* Left Leg + Shoe */}
+      <group ref={leftLegRef} position={[-0.085, 0.44, 0]}>
+        <mesh position={[0, -0.2, 0]} castShadow>
+          <capsuleGeometry args={[0.055, 0.28, 4, 8]} />
+          <meshStandardMaterial color={pantsColor} roughness={0.8} />
+        </mesh>
+        <mesh position={[0, -0.4, 0.03]} castShadow>
+          <boxGeometry args={[0.1, 0.07, 0.17]} />
+          <meshStandardMaterial color="#0F172A" roughness={0.7} />
+        </mesh>
+      </group>
+
+      {/* Right Leg + Shoe */}
+      <group ref={rightLegRef} position={[0.085, 0.44, 0]}>
+        <mesh position={[0, -0.2, 0]} castShadow>
+          <capsuleGeometry args={[0.055, 0.28, 4, 8]} />
+          <meshStandardMaterial color={pantsColor} roughness={0.8} />
+        </mesh>
+        <mesh position={[0, -0.4, 0.03]} castShadow>
+          <boxGeometry args={[0.1, 0.07, 0.17]} />
+          <meshStandardMaterial color="#0F172A" roughness={0.7} />
+        </mesh>
+      </group>
+
+      {/* Pelvis / Hip */}
+      <mesh position={[0, 0.48, 0]} castShadow>
+        <boxGeometry args={[0.26, 0.12, 0.16]} />
+        <meshStandardMaterial color={pantsColor} roughness={0.8} />
+      </mesh>
+
+      {/* Torso */}
+      <mesh position={[0, 0.72, 0]} castShadow>
+        <boxGeometry args={[0.3, 0.38, 0.18]} />
+        <meshStandardMaterial color={shirtColor} roughness={0.7} />
+      </mesh>
+
+      {/* Optional High-Vis Steward Vest */}
+      {vestColor && (
+        <mesh position={[0, 0.72, 0]} castShadow>
+          <boxGeometry args={[0.315, 0.34, 0.195]} />
+          <meshStandardMaterial
+            color={vestColor}
+            emissive={vestColor}
+            emissiveIntensity={0.18}
+            roughness={0.55}
+          />
+        </mesh>
+      )}
+
+      {/* Neck & Head */}
+      <mesh position={[0, 0.94, 0]} castShadow>
+        <cylinderGeometry args={[0.045, 0.05, 0.08, 8]} />
+        <meshStandardMaterial color="#C68B59" roughness={0.65} />
+      </mesh>
+      <mesh position={[0, 1.07, 0]} castShadow>
+        <sphereGeometry args={[0.115, 14, 14]} />
+        <meshStandardMaterial color="#C68B59" roughness={0.65} />
+      </mesh>
+      {/* Hair */}
+      <mesh position={[0, 1.12, -0.015]} castShadow>
+        <sphereGeometry args={[0.118, 12, 12, 0, Math.PI * 2, 0, Math.PI * 0.58]} />
+        <meshStandardMaterial color="#1E1B18" roughness={0.85} />
+      </mesh>
+
+      {/* Left Arm */}
+      <group ref={leftArmRef} position={[-0.2, 0.86, 0]}>
+        <mesh position={[0, -0.17, 0]} castShadow>
+          <capsuleGeometry args={[0.042, 0.24, 4, 8]} />
+          <meshStandardMaterial color={shirtColor} roughness={0.7} />
+        </mesh>
+        <mesh position={[0, -0.34, 0]} castShadow>
+          <sphereGeometry args={[0.042, 8, 8]} />
+          <meshStandardMaterial color="#C68B59" roughness={0.65} />
+        </mesh>
+      </group>
+
+      {/* Right Arm (with optional tablet for Steward) */}
+      <group ref={rightArmRef} position={[0.2, 0.86, 0]}>
+        <mesh position={[0, -0.17, 0]} castShadow>
+          <capsuleGeometry args={[0.042, 0.24, 4, 8]} />
+          <meshStandardMaterial color={shirtColor} roughness={0.7} />
+        </mesh>
+        <mesh position={[0, -0.34, 0]} castShadow>
+          <sphereGeometry args={[0.042, 8, 8]} />
+          <meshStandardMaterial color="#C68B59" roughness={0.65} />
+        </mesh>
+        {isGuiding && (
+          <mesh position={[0.02, -0.36, 0.06]} rotation={[0.3, 0, 0]} castShadow>
+            <boxGeometry args={[0.14, 0.02, 0.2]} />
+            <meshStandardMaterial color="#10B981" emissive="#10B981" emissiveIntensity={0.35} />
+          </mesh>
+        )}
+      </group>
+    </group>
+  );
+}
+
 function NagpurJunctionWorld({
   mode,
   availableSpaces,
@@ -284,6 +434,34 @@ function NagpurJunctionWorld({
         mode={mode}
         availableSpaces={availableSpaces}
         laneLabel={laneLabel}
+      />
+
+      {/* Articulated Lane Steward guiding drivers into the side lane */}
+      <PersonMesh
+        position={[-0.3, 0.12, -2.3]}
+        rotationY={0.35}
+        shirtColor="#FFFFFF"
+        pantsColor="#1E293B"
+        vestColor="#10B981"
+        isGuiding={isAfter}
+      />
+
+      {/* Articulated Pedestrians / Drivers walking along the Nagpur sidewalk */}
+      <PersonMesh
+        position={[-4.5, 0.12, -2.35]}
+        shirtColor="#D9A66F"
+        pantsColor="#334155"
+        isWalking
+        walkRange={[-8.2, -1.6]}
+        walkSpeed={1.05}
+      />
+      <PersonMesh
+        position={[5.2, 0.12, -2.25]}
+        shirtColor="#60A5FA"
+        pantsColor="#1E293B"
+        isWalking
+        walkRange={[3.8, 8.8]}
+        walkSpeed={0.9}
       />
 
       {/* Contextual Nagpur Urban Commercial Buildings */}

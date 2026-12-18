@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export const vehicleTypeSchema = z.enum(['2W', '4W']);
-export const clusterIdSchema = z.enum(['sitabuldi', 'dharampeth', 'sadar']);
+export const clusterIdSchema = z.enum(['sitabuldi', 'dharampeth', 'sadar', 'itwari']);
 export const authorizationStatusSchema = z.enum([
   'APPROVED',
   'PENDING',

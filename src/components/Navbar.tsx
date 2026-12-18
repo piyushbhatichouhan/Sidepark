@@ -47,45 +47,68 @@ export function Navbar({
 
   return (
     <header className="no-print sticky top-0 z-40 border-b border-[var(--sp-border)] bg-[var(--sp-surface)]/95 backdrop-blur-sm">
-      <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between px-4 sm:px-6">
-        <Link href="/" className="flex items-center gap-2.5 text-[var(--sp-text)]">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--sp-primary)] text-[var(--sp-primary-fg)]">
-            <MapPin className="h-4 w-4" strokeWidth={1.75} />
+      <div className="sp-nav">
+        <Link href="/" className="sp-nav-brand">
+          <span className="sp-nav-mark">
+            <MapPin className="h-4 w-4" strokeWidth={1.85} />
           </span>
-          <div className="leading-tight">
-            <span className="font-display text-[17px] font-semibold tracking-[-0.01em]">
-              SidePark
-            </span>
-            <span className="ml-1.5 text-xs text-[var(--sp-text-muted)]">Nagpur</span>
-          </div>
+          <span className="sp-nav-name">SidePark</span>
+          <span className="sp-nav-tag hidden sm:inline">NGP</span>
         </Link>
 
-        <div className="flex items-center gap-2">
-          {isStaff && (
+        <nav aria-label="Primary navigation" className="sp-nav-groups">
+          <div className="sp-nav-group">
+            <Link href="/find" className="sp-nav-link" data-active={pathname === '/' || pathname === '/find'}>
+              Find Parking
+            </Link>
+            <Link href="/twin" className="sp-nav-link" data-active={pathname === '/twin'}>
+              3D Twin
+            </Link>
+          </div>
+
+          <span className="sp-nav-sep" aria-hidden="true" />
+
+          <div className="sp-nav-group">
+            <Link href="/steward" className="sp-nav-link" data-active={pathname === '/steward'}>
+              Steward
+            </Link>
+            <Link href="/volunteer" className="sp-nav-link" data-active={pathname === '/volunteer'}>
+              Volunteer
+            </Link>
+            <Link href="/nmc-admin" className="sp-nav-link" data-active={pathname === '/nmc-admin'}>
+              NMC Admin
+            </Link>
+          </div>
+        </nav>
+
+        <div className="sp-nav-actions">
+          {isStaff ? (
             <>
-              <Link
-                href="/ops"
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--sp-border)] bg-[var(--sp-bg)] px-3 text-xs font-medium text-[var(--sp-primary)] hover:bg-[var(--sp-elevated)]"
-              >
-                <Shield className="h-3.5 w-3.5" />
-                <span>Operations</span>
+              <Link href="/ops" aria-label="Operations" className="sp-nav-staff">
+                <Shield className="h-4 w-4 text-[var(--sp-primary)] sm:h-3.5 sm:w-3.5" />
+                <span className="hidden sm:inline">Operations</span>
               </Link>
               <button
                 type="button"
                 onClick={handleLogout}
                 aria-label="Sign out"
-                className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--sp-border)] text-[var(--sp-text-secondary)] hover:text-[var(--sp-text)]"
+                className="sp-nav-icon-btn"
               >
                 <LogOut className="h-4 w-4" />
               </button>
             </>
+          ) : (
+            <Link href="/ops" aria-label="Ops Portal" className="sp-nav-staff">
+              <Shield className="h-4 w-4 text-[var(--sp-primary)] sm:h-3.5 sm:w-3.5" />
+              <span className="hidden sm:inline">Ops Portal</span>
+            </Link>
           )}
 
           <button
             type="button"
             onClick={toggleTheme}
             aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--sp-border)] bg-[var(--sp-bg)] text-[var(--sp-text-secondary)] transition-colors duration-150 hover:bg-[var(--sp-elevated)] hover:text-[var(--sp-text)]"
+            className="sp-nav-icon-btn"
           >
             {theme === 'dark' ? (
               <Sun className="h-4 w-4" strokeWidth={1.5} />
@@ -95,6 +118,24 @@ export function Navbar({
           </button>
         </div>
       </div>
+
+      <nav aria-label="Mobile navigation" className="sp-nav-mobile-rail">
+        <Link href="/find" className="sp-nav-link" data-active={pathname === '/' || pathname === '/find'}>
+          Find Parking
+        </Link>
+        <Link href="/twin" className="sp-nav-link" data-active={pathname === '/twin'}>
+          3D Twin
+        </Link>
+        <Link href="/steward" className="sp-nav-link" data-active={pathname === '/steward'}>
+          Steward
+        </Link>
+        <Link href="/volunteer" className="sp-nav-link" data-active={pathname === '/volunteer'}>
+          Volunteer
+        </Link>
+        <Link href="/nmc-admin" className="sp-nav-link" data-active={pathname === '/nmc-admin'}>
+          NMC Admin
+        </Link>
+      </nav>
     </header>
   );
 }

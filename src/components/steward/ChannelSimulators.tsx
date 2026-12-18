@@ -169,11 +169,13 @@ export function ChannelSimulators({
         >
           <input
             type="text"
+            aria-label="WhatsApp command input"
+            maxLength={140}
             value={waInput}
             onChange={(e) => setWaInput(e.target.value)}
             disabled={!canOperateSelected}
             placeholder='Command e.g. "2W +2" or "रिकामी 6"'
-            className="h-9 flex-1 rounded-lg border border-[var(--sp-border)] bg-[var(--sp-bg)] px-3 text-xs text-[var(--sp-text)] focus:border-[var(--sp-primary)] focus:outline-none"
+            className="h-9 flex-1 rounded-lg border border-[var(--sp-border)] bg-[var(--sp-bg)] px-3 text-base text-[var(--sp-text)] focus-visible:border-[var(--sp-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sp-primary)] sm:text-xs"
           />
           <button
             type="submit"

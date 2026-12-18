@@ -392,7 +392,7 @@ export default function StewardPage() {
                             { note: 'Express update: Plenty open' }
                           )
                         }
-                        className="h-12 rounded-lg border border-[#10B981]/40 bg-[#10B981]/15 text-xs font-semibold text-[#065F46] dark:text-[#6EE7B7]"
+                        className="h-12 rounded-lg border border-[var(--sp-status-ok-border)] bg-[var(--sp-status-ok-bg)] text-xs font-semibold text-[var(--sp-status-ok-fg)]"
                       >
                         {copy.openBtn}
                       </button>
@@ -406,7 +406,7 @@ export default function StewardPage() {
                             { note: 'Express update: Limited spaces left' }
                           )
                         }
-                        className="h-12 rounded-lg border border-[#F59E0B]/40 bg-[#F59E0B]/15 text-xs font-semibold text-[#92400E] dark:text-[#FCD34D]"
+                        className="h-12 rounded-lg border border-[var(--sp-status-warn-border)] bg-[var(--sp-status-warn-bg)] text-xs font-semibold text-[var(--sp-status-warn-fg)]"
                       >
                         {copy.limBtn}
                       </button>
@@ -414,7 +414,7 @@ export default function StewardPage() {
                         type="button"
                         disabled={busy}
                         onClick={() => submitUpdate(0, 0, { note: 'Express update: Marked FULL' })}
-                        className="h-12 rounded-lg border border-[#EF4444]/40 bg-[#EF4444]/15 text-xs font-semibold text-[#991B1B] dark:text-[#FCA5A5]"
+                        className="h-12 rounded-lg border border-[var(--sp-status-bad-border)] bg-[var(--sp-status-bad-bg)] text-xs font-semibold text-[var(--sp-status-bad-fg)]"
                       >
                         {copy.fullBtn}
                       </button>

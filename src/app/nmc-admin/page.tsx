@@ -1131,8 +1131,17 @@ export default function NMCAdminPage() {
 
       {/* Right-Side Lane Inspector Drawer */}
       {inspectedZone && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/45">
-          <div className="flex h-full w-full max-w-md flex-col border-l border-[var(--sp-border)] bg-[var(--sp-surface)] shadow-xl">
+        <div
+          className="fixed inset-0 z-50 flex justify-end bg-black/45"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${inspectedZone.name} inspector`}
+          onClick={() => setInspectedZoneId(null)}
+        >
+          <div
+            className="flex h-full w-full max-w-md flex-col border-l border-[var(--sp-border)] bg-[var(--sp-surface)] shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-center justify-between border-b border-[var(--sp-border)] px-5 py-4">
               <div>
                 <div className="text-[11px] text-[var(--sp-text-muted)]">{inspectedZone.code}</div>
@@ -1142,7 +1151,7 @@ export default function NMCAdminPage() {
                 type="button"
                 onClick={() => setInspectedZoneId(null)}
                 aria-label="Close lane inspector"
-                className="flex h-8 w-8 items-center justify-center rounded-md border border-[var(--sp-border)]"
+                className="flex h-11 w-11 items-center justify-center rounded-md border border-[var(--sp-border)] hover:bg-[var(--sp-elevated)] sm:h-9 sm:w-9"
               >
                 <X className="h-4 w-4" />
               </button>

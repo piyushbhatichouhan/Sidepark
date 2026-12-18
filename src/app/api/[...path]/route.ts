@@ -1,7 +1,25 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
+import type { FastifyInstance } from 'fastify';
+import { buildFastifyApp } from '../../../../server/index';
 
-const FASTIFY_BASE = process.env.FASTIFY_INTERNAL_URL || 'http://127.0.0.1:4000';
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+const EXTERNAL_FASTIFY_URL = process.env.FASTIFY_INTERNAL_URL || '';
+
+let cachedAppPromise: Promise<FastifyInstance> | null = null;
+
+async function getEmbeddedFastify(): Promise<FastifyInstance> {
+  if (!cachedAppPromise) {
+    cachedAppPromise = (async () => {
+      const { app } = buildFastifyApp();
+      await app.ready();
+      return app;
+    })();
+  }
+  return cachedAppPromise;
+}
 
 async function resolveBearerToken(request: NextRequest): Promise<string | null> {
   const explicitAuth = request.headers.get('authorization');
@@ -33,24 +51,92 @@ async function resolveBearerToken(request: NextRequest): Promise<string | null> 
   }
 }
 
+async function handleWithEmbeddedFastify(
+  request: NextRequest,
+  apiPath: string,
+  search: string,
+  token: string | null
+) {
+  // Serverless platforms (Netlify/Vercel) cannot hold long-lived SSE sockets.
+  if (apiPath === '/api/events') {
+    const payload = `data: ${JSON.stringify({
+      type: 'connected',
+      mode: 'serverless',
+      timestamp: new Date().toISOString(),
+    })}\n\n`;
+    return new NextResponse(payload, {
+      status: 200,
+      headers: {
+        'Content-Type': 'text/event-stream',
+        'Cache-Control': 'no-cache, no-transform',
+      },
+    });
+  }
+
+  const app = await getEmbeddedFastify();
+  const headers: Record<string, string> = {};
+  const cookie = request.headers.get('cookie');
+  if (cookie) headers.cookie = cookie;
+  const contentType = request.headers.get('content-type');
+  if (contentType) headers['content-type'] = contentType;
+  if (token) headers.authorization = `Bearer ${token}`;
+
+  const method = request.method as 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
+  const payload =
+    method === 'GET' ? undefined : Buffer.from(await request.arrayBuffer());
+
+  const res = await app.inject({
+    method,
+    url: `${apiPath}${search}`,
+    headers,
+    payload,
+  });
+
+  const resHeaders = new Headers();
+  const resContentType = res.headers['content-type'];
+  if (typeof resContentType === 'string') {
+    resHeaders.set('content-type', resContentType);
+  }
+  const resDisposition = res.headers['content-disposition'];
+  if (typeof resDisposition === 'string') {
+    resHeaders.set('content-disposition', resDisposition);
+  }
+
+  return new NextResponse(new Uint8Array(res.rawPayload), {
+    status: res.statusCode,
+    headers: resHeaders,
+  });
+}
+
 async function proxyRequest(
   request: NextRequest,
   context: { params: Promise<{ path: string[] }> }
 ) {
   const { path } = await context.params;
+  const apiPath = `/api/${path.join('/')}`;
   const search = request.nextUrl.search || '';
-  const targetUrl = `${FASTIFY_BASE}/api/${path.join('/')}${search}`;
+  const token = await resolveBearerToken(request);
 
+  // Use embedded Fastify directly when no external Fastify URL is configured (e.g. Netlify single-deploy)
+  if (!EXTERNAL_FASTIFY_URL) {
+    try {
+      return await handleWithEmbeddedFastify(request, apiPath, search, token);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Embedded API error';
+      return NextResponse.json(
+        { error: 'INTERNAL_API_ERROR', message: msg },
+        { status: 500 }
+      );
+    }
+  }
+
+  const targetUrl = `${EXTERNAL_FASTIFY_URL}${apiPath}${search}`;
   const headers = new Headers();
   const cookie = request.headers.get('cookie');
   if (cookie) headers.set('cookie', cookie);
   const contentType = request.headers.get('content-type');
   if (contentType) headers.set('content-type', contentType);
-
-  const token = await resolveBearerToken(request);
-  if (token) {
-    headers.set('authorization', `Bearer ${token}`);
-  }
+  if (token) headers.set('authorization', `Bearer ${token}`);
 
   const method = request.method;
   const body =
@@ -87,13 +173,18 @@ async function proxyRequest(
       headers: resHeaders,
     });
   } catch {
-    return NextResponse.json(
-      {
-        error: 'FASTIFY_UNREACHABLE',
-        message: 'SidePark Fastify API server is not running on port 4000.',
-      },
-      { status: 503 }
-    );
+    // Graceful fallback to embedded Fastify if external port isn't running
+    try {
+      return await handleWithEmbeddedFastify(request, apiPath, search, token);
+    } catch {
+      return NextResponse.json(
+        {
+          error: 'FASTIFY_UNREACHABLE',
+          message: 'SidePark API server is unavailable.',
+        },
+        { status: 503 }
+      );
+    }
   }
 }
 

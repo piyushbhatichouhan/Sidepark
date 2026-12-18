@@ -54,7 +54,7 @@ export function OpsNavbar({ storageMode }: { storageMode?: 'LOCAL_DEMO_STORE' | 
       <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between px-4 sm:px-6">
         <div className="flex items-center gap-5">
           <Link href="/ops" className="flex items-center gap-2 text-[var(--sp-text)]">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#26352C] text-white dark:bg-[#9ABCA0] dark:text-[#171D19]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--sp-primary)] text-[var(--sp-primary-fg)]">
               <Shield className="h-4 w-4" strokeWidth={1.75} />
             </span>
             <span className="font-display text-[15px] font-semibold tracking-[-0.01em] sm:text-[16px]">
@@ -107,7 +107,7 @@ export function OpsNavbar({ storageMode }: { storageMode?: 'LOCAL_DEMO_STORE' | 
 
           <Link
             href="/"
-            className="inline-flex h-8 items-center gap-1 rounded-md border border-[var(--sp-border)] bg-[var(--sp-bg)] px-2.5 text-xs font-medium text-[var(--sp-text-secondary)] hover:text-[var(--sp-text)]"
+            className="inline-flex h-11 items-center gap-1 rounded-md border border-[var(--sp-border)] bg-[var(--sp-bg)] px-3 text-xs font-medium text-[var(--sp-text-secondary)] hover:text-[var(--sp-text)] sm:h-9 sm:px-2.5"
           >
             <ExternalLink className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Public Map</span>
@@ -117,7 +117,7 @@ export function OpsNavbar({ storageMode }: { storageMode?: 'LOCAL_DEMO_STORE' | 
             type="button"
             onClick={toggleTheme}
             aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-            className="flex h-8 w-8 items-center justify-center rounded-md border border-[var(--sp-border)] bg-[var(--sp-bg)] text-[var(--sp-text-secondary)]"
+            className="flex h-11 w-11 items-center justify-center rounded-md border border-[var(--sp-border)] bg-[var(--sp-bg)] text-[var(--sp-text-secondary)] hover:bg-[var(--sp-elevated)] hover:text-[var(--sp-text)] sm:h-9 sm:w-9"
           >
             {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
@@ -127,7 +127,7 @@ export function OpsNavbar({ storageMode }: { storageMode?: 'LOCAL_DEMO_STORE' | 
               type="button"
               onClick={handleLogout}
               aria-label="Sign out"
-              className="inline-flex h-8 items-center gap-1 rounded-md border border-[var(--sp-border)] px-2.5 text-xs text-[var(--sp-text-secondary)] hover:text-[var(--sp-text)]"
+              className="inline-flex h-11 items-center gap-1 rounded-md border border-[var(--sp-border)] px-3 text-xs text-[var(--sp-text-secondary)] hover:text-[var(--sp-text)] sm:h-9 sm:px-2.5"
             >
               <LogOut className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Sign out</span>
