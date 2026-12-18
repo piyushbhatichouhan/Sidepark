@@ -1,0 +1,112 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --sp-bg: #F6F7F2;
+  --sp-surface: #FFFFFF;
+  --sp-elevated: #EFF2EB;
+  --sp-primary: #456B55;
+  --sp-primary-fg: #FFFFFF;
+  --sp-secondary: #DCE8DC;
+  --sp-accent: #D9A66F;
+  --sp-accent-fg: #26352C;
+  --sp-text: #26352C;
+  --sp-text-secondary: #58645C;
+  --sp-text-muted: #788279;
+  --sp-border: #E4E8E0;
+  --sp-success: #5D936D;
+  --sp-warning: #D7A34A;
+  --sp-danger: #C96C64;
+  --sp-asphalt: #0B0F17;
+  --sp-emerald: #10B981;
+  --sp-amber: #F59E0B;
+  --sp-congestion: #EF4444;
+  --sp-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark {
+  --sp-bg: #171D19;
+  --sp-surface: #222B24;
+  --sp-elevated: #2B352D;
+  --sp-primary: #9ABCA0;
+  --sp-primary-fg: #171D19;
+  --sp-secondary: #2B352D;
+  --sp-accent: #D8B17C;
+  --sp-accent-fg: #171D19;
+  --sp-text: #E8EDE6;
+  --sp-text-secondary: #BAC4BB;
+  --sp-text-muted: #A2AEA3;
+  --sp-border: #39443B;
+  --sp-success: #6EB482;
+  --sp-warning: #E3B35A;
+  --sp-danger: #DC7B72;
+}
+
+* {
+  border-color: var(--sp-border);
+}
+
+html {
+  background-color: var(--sp-bg);
+  color: var(--sp-text);
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background-color: var(--sp-bg);
+  color: var(--sp-text);
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-manrope), var(--font-inter), system-ui, sans-serif;
+}
+
+::selection {
+  background-color: var(--sp-secondary);
+  color: var(--sp-text);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom hairline scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--sp-bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--sp-border);
+  border-radius: 4px;
+}
+
+/* Printable signboard rules */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .print-only-board {
+    display: block !important;
+    box-shadow: none !important;
+    border: 2px solid #26352C !important;
+    background: #FFFFFF !important;
+    color: #26352C !important;
+    page-break-inside: avoid;
+  }
+}
+
