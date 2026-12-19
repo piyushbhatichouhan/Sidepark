@@ -57,11 +57,6 @@ const AreaTrafficVisuals = dynamic(
   { ssr: false }
 );
 
-const HomeTwinShowcase = dynamic(
-  () => import('@/components/landing/HomeTwinShowcase').then((m) => m.HomeTwinShowcase),
-  { ssr: false }
-);
-
 const ParallaxStoryDeck = dynamic(
   () => import('@/components/landing/ParallaxStoryDeck').then((m) => m.ParallaxStoryDeck),
   { ssr: false }
@@ -818,27 +813,23 @@ function FindParkingContent() {
       </main>
 
       {isHome && (
-        <>
-          <HomeTwinShowcase
-            availableSpaces={clusterTotals.open2w + clusterTotals.open4w}
-            laneLabel={`${NAGPUR_CLUSTERS[clusterId].name} · ${bestOpenZone?.name ?? 'Side Lanes'}`}
-          />
-          <ParallaxStoryDeck liveOpenTotal={clusterTotals.open2w + clusterTotals.open4w} />
-        </>
+        <ParallaxStoryDeck liveOpenTotal={clusterTotals.open2w + clusterTotals.open4w} />
       )}
 
-      <div id="area-visuals" className="mx-auto max-w-[1440px] px-3 sm:px-6">
-        <AreaTrafficVisuals
-          clusterId={clusterId}
-          onSelectCluster={(cid) => {
-            setClusterId(cid);
-            setSelectedZoneId(null);
-          }}
-          scenario={scenario}
-          onChangeScenario={setScenario}
-          zones={effectiveZones}
-        />
-      </div>
+          {!isHome && (
+            <div id="area-visuals" className="mx-auto max-w-[1440px] px-3 sm:px-6">
+              <AreaTrafficVisuals
+                clusterId={clusterId}
+                onSelectCluster={(cid) => {
+                  setClusterId(cid);
+                  setSelectedZoneId(null);
+                }}
+                scenario={scenario}
+                onChangeScenario={setScenario}
+                zones={effectiveZones}
+              />
+        </div>
+      )}
 
       {/* In-App Turn-by-Turn Navigation System */}
       {navZone && <InAppNavigator zone={navZone} onClose={() => setNavZone(null)} />}
