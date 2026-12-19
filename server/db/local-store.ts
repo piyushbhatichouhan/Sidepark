@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { buildGoogleMapsDirectionsUrl } from '@/lib/nagpur-geo';
@@ -43,7 +44,9 @@ export class LocalDemoStore implements DataStore {
   private onChange?: (event: { type: string; zoneId?: string }) => void;
 
   constructor(
-    filePath: string = path.join(process.cwd(), 'data', 'local-demo-db.json'),
+    filePath: string = (process.env.NETLIFY || process.env.VERCEL)
+      ? path.join(os.tmpdir(), 'sidepark-local-demo-db.json')
+      : path.join(process.cwd(), 'data', 'local-demo-db.json'),
     onChange?: (event: { type: string; zoneId?: string }) => void
   ) {
     this.filePath = filePath;

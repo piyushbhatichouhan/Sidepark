@@ -171,8 +171,18 @@ async function proxyRequest(
   const search = request.nextUrl.search || '';
   const token = await resolveBearerToken(request);
 
-  // Use embedded Fastify directly when no external Fastify URL is configured or recently unreachable
-  if (!EXTERNAL_FASTIFY_URL || Date.now() < externalFastifyUnavailableUntil) {
+  const isServerless = Boolean(process.env.NETLIFY || process.env.VERCEL);
+  const isLoopbackExternal = /^https?:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/i.test(
+    EXTERNAL_FASTIFY_URL
+  );
+
+  // Use embedded Fastify directly when no external Fastify URL is configured,
+  // when a loopback URL is set inside a serverless runtime, or while cooled down
+  if (
+    !EXTERNAL_FASTIFY_URL ||
+    (isServerless && isLoopbackExternal) ||
+    Date.now() < externalFastifyUnavailableUntil
+  ) {
     try {
       return await handleWithEmbeddedFastify(request, apiPath, search, token);
     } catch (err) {
@@ -232,13 +242,14 @@ async function proxyRequest(
     // Graceful fallback to embedded Fastify if external port isn't running
     try {
       return await handleWithEmbeddedFastify(request, apiPath, search, token);
-    } catch {
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'SidePark API server is unavailable.';
       return NextResponse.json(
         {
-          error: 'FASTIFY_UNREACHABLE',
-          message: 'SidePark API server is unavailable.',
+          error: 'INTERNAL_API_ERROR',
+          message: msg,
         },
-        { status: 503 }
+        { status: 500 }
       );
     }
   }

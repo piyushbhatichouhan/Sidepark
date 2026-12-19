@@ -48,15 +48,14 @@ export function buildFastifyApp(customStore?: DataStore, customVerifier?: AuthTo
     };
   };
 
+  const supabaseUrl = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
   let store: DataStore;
   if (customStore) {
     store = customStore;
-  } else if (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    store = new SupabaseStore(
-      process.env.SUPABASE_URL,
-      process.env.SUPABASE_SERVICE_ROLE_KEY,
-      broadcastEvent
-    );
+  } else if (supabaseUrl && serviceRoleKey) {
+    store = new SupabaseStore(supabaseUrl, serviceRoleKey, broadcastEvent);
   } else {
     store = new LocalDemoStore(undefined, broadcastEvent);
   }
