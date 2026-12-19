@@ -42,6 +42,15 @@ export function registerApiRoutes(
     process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY
   );
 
+
+
+  app.get('/', async () => ({
+    ok: true,
+    service: 'sidepark-fastify-api',
+    note: 'This is the Fastify REST API port. Open the Next.js web application on port 3000 (or route / to :3000 in your reverse proxy).',
+    health: '/api/health',
+  }));
+
   app.get('/api/health', async () => ({
     ok: true,
     service: 'sidepark-fastify-api',
