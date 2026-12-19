@@ -98,7 +98,7 @@ export function AnalyticsPanel({ analytics }: { analytics: AnalyticsSummary }) {
       <section className="rounded-xl border border-[var(--sp-border)] bg-[var(--sp-surface)] p-5">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--sp-border)] pb-3">
           <h2 className="font-display text-base font-semibold">
-            Corridor Relief Estimates
+            Corridor Relief Estimate
           </h2>
           <span className="rounded border border-[var(--sp-warning)]/40 bg-[var(--sp-warning)]/10 px-2.5 py-0.5 text-[11px] font-medium text-[var(--sp-text)]">
             {sim.label}
