@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import dynamic from 'next/dynamic';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { Layers, Compass, AlertTriangle, Navigation } from 'lucide-react';
 import {
@@ -13,18 +12,6 @@ import {
 } from '@/lib/nagpur-geo';
 import type { ClusterSlug, ZoneWithAvailability } from '@/types/sidepark';
 import { useTheme } from '@/components/ThemeProvider';
-
-const Nagpur3DWebGLMap = dynamic(
-  () => import('@/components/map/Nagpur3DWebGLMap').then((m) => m.Nagpur3DWebGLMap),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="flex h-[340px] items-center justify-center bg-[var(--sp-bg)] text-xs text-[var(--sp-text-muted)] sm:h-[460px]">
-        Initializing Three.js GLSL 3D Nagpur map...
-      </div>
-    ),
-  }
-);
 
 interface NagpurParkingMapProps {
   clusterId: ClusterSlug;
@@ -72,7 +59,7 @@ export function NagpurParkingMap({
   const mapRef = useRef<import('maplibre-gl').Map | null>(null);
   const markersRef = useRef<import('maplibre-gl').Marker[]>([]);
 
-  const [viewMode, setViewMode] = useState<'WEBGL_3D' | '3D' | '2D' | 'SCHEMATIC'>('WEBGL_3D');
+  const [viewMode, setViewMode] = useState<'3D' | '2D' | 'SCHEMATIC'>('3D');
   const [webglReady, setWebglReady] = useState(true);
   const [mapError, setMapError] = useState<string | null>(null);
 
@@ -95,7 +82,7 @@ export function NagpurParkingMap({
   }, []);
 
   useEffect(() => {
-    if (viewMode === 'SCHEMATIC' || viewMode === 'WEBGL_3D' || !webglReady || !containerRef.current) return;
+    if (viewMode === 'SCHEMATIC' || !webglReady || !containerRef.current) return;
 
     let cancelled = false;
     let loadTimeoutId: number | undefined;
@@ -359,7 +346,7 @@ export function NagpurParkingMap({
   // Sync lane markers & flyTo on cluster / data changes without tearing down MapLibre
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || viewMode === 'SCHEMATIC' || viewMode === 'WEBGL_3D') return;
+    if (!map || viewMode === 'SCHEMATIC') return;
 
     let active = true;
     import('maplibre-gl').then(({ default: maplibregl }) => {
@@ -428,7 +415,7 @@ export function NagpurParkingMap({
   // Fly to selected zone or cluster when changed
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || viewMode === 'SCHEMATIC' || viewMode === 'WEBGL_3D') return;
+    if (!map || viewMode === 'SCHEMATIC') return;
     const selected = visibleZones.find((z) => z.id === selectedZoneId);
     const targetLng = selected ? selected.longitude : cluster.longitude;
     const targetLat = selected ? selected.latitude : cluster.latitude;
@@ -455,18 +442,6 @@ export function NagpurParkingMap({
         </div>
 
         <div className="flex w-full min-w-0 max-w-full items-center gap-1 overflow-x-auto rounded-md border border-[var(--sp-border)] bg-[var(--sp-surface)] p-0.5 text-xs [scrollbar-width:none] sm:w-auto [&::-webkit-scrollbar]:hidden">
-          <button
-            type="button"
-            disabled={!webglReady}
-            onClick={() => setViewMode('WEBGL_3D')}
-            className={`shrink-0 whitespace-nowrap rounded px-2.5 py-1.5 font-medium transition-colors sm:px-2 sm:py-1 ${
-              viewMode === 'WEBGL_3D'
-                ? 'bg-[var(--sp-primary)] text-[var(--sp-primary-fg)]'
-                : 'text-[var(--sp-text-secondary)] hover:text-[var(--sp-text)] disabled:opacity-40'
-            }`}
-          >
-            3D GLSL
-          </button>
           <button
             type="button"
             disabled={!webglReady}
@@ -614,38 +589,6 @@ export function NagpurParkingMap({
               );
             })}
           </svg>
-        </div>
-      ) : viewMode === 'WEBGL_3D' ? (
-        <div className="relative">
-          <Nagpur3DWebGLMap
-            clusterId={clusterId}
-            zones={visibleZones}
-            selectedZoneId={selectedZoneId}
-            onSelectZone={onSelectZone}
-            theme={theme === 'dark' ? 'dark' : 'light'}
-          />
-          {focusedZone && onNavigate && (
-            <div className="pointer-events-none absolute inset-x-3 bottom-3 hidden items-center justify-between gap-3 rounded-xl border border-[var(--sp-border)] bg-[var(--sp-surface)]/95 px-3.5 py-2.5 shadow-lg backdrop-blur-sm lg:flex">
-              <div className="pointer-events-auto min-w-0">
-                <div className="truncate font-display text-sm font-semibold text-[var(--sp-text)]">
-                  {focusedZone.name}
-                </div>
-                <div className="mt-0.5 text-xs tabular-nums text-[var(--sp-text-secondary)]">
-                  {focusedZone.walking_distance_m} m walk ·{' '}
-                  <strong className="text-[var(--sp-text)]">{focusedZone.snapshot.claimable_2w}</strong> 2W ·{' '}
-                  <strong className="text-[var(--sp-text)]">{focusedZone.snapshot.claimable_4w}</strong> 4W
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => onNavigate(focusedZone)}
-                className="pointer-events-auto inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[var(--sp-primary)] px-3.5 text-xs font-semibold text-[var(--sp-primary-fg)] hover:opacity-90"
-              >
-                <Navigation className="h-3.5 w-3.5" />
-                Navigate
-              </button>
-            </div>
-          )}
         </div>
       ) : (
         <div className="relative">
