@@ -7,15 +7,21 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const EXTERNAL_FASTIFY_URL = process.env.FASTIFY_INTERNAL_URL || '';
+let externalFastifyUnavailableUntil = 0;
 
-let cachedAppPromise: Promise<FastifyInstance> | null = null;
+interface EmbeddedFastifyHandle {
+  app: FastifyInstance;
+  subscribeEvents: (fn: (payload: string) => void) => () => void;
+}
 
-async function getEmbeddedFastify(): Promise<FastifyInstance> {
+let cachedAppPromise: Promise<EmbeddedFastifyHandle> | null = null;
+
+async function getEmbeddedFastify(): Promise<EmbeddedFastifyHandle> {
   if (!cachedAppPromise) {
     cachedAppPromise = (async () => {
-      const { app } = buildFastifyApp();
+      const { app, subscribeEvents } = buildFastifyApp();
       await app.ready();
-      return app;
+      return { app, subscribeEvents };
     })();
   }
   return cachedAppPromise;
@@ -57,23 +63,71 @@ async function handleWithEmbeddedFastify(
   search: string,
   token: string | null
 ) {
-  // Serverless platforms (Netlify/Vercel) cannot hold long-lived SSE sockets.
+  const { app, subscribeEvents } = await getEmbeddedFastify();
+
   if (apiPath === '/api/events') {
-    const payload = `data: ${JSON.stringify({
-      type: 'connected',
-      mode: 'serverless',
-      timestamp: new Date().toISOString(),
-    })}\n\n`;
-    return new NextResponse(payload, {
+    const isServerless = Boolean(process.env.NETLIFY || process.env.VERCEL);
+    if (isServerless) {
+      const payload = `data: ${JSON.stringify({
+        type: 'CONNECTED',
+        mode: 'serverless',
+        timestamp: new Date().toISOString(),
+      })}\n\n`;
+      return new NextResponse(payload, {
+        status: 200,
+        headers: {
+          'Content-Type': 'text/event-stream',
+          'Cache-Control': 'no-cache, no-transform',
+        },
+      });
+    }
+
+    const encoder = new TextEncoder();
+    let unsubscribe: (() => void) | null = null;
+    let keepAlive: ReturnType<typeof setInterval> | null = null;
+
+    const stream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(
+          encoder.encode(
+            `data: ${JSON.stringify({ type: 'CONNECTED', timestamp: new Date().toISOString() })}\n\n`
+          )
+        );
+
+        unsubscribe = subscribeEvents((payload) => {
+          try {
+            controller.enqueue(encoder.encode(payload));
+          } catch {
+            unsubscribe?.();
+            if (keepAlive) clearInterval(keepAlive);
+          }
+        });
+
+        keepAlive = setInterval(() => {
+          try {
+            controller.enqueue(encoder.encode(': keepalive\n\n'));
+          } catch {
+            unsubscribe?.();
+            if (keepAlive) clearInterval(keepAlive);
+          }
+        }, 20000);
+      },
+      cancel() {
+        unsubscribe?.();
+        if (keepAlive) clearInterval(keepAlive);
+      },
+    });
+
+    return new NextResponse(stream, {
       status: 200,
       headers: {
         'Content-Type': 'text/event-stream',
         'Cache-Control': 'no-cache, no-transform',
+        Connection: 'keep-alive',
       },
     });
   }
 
-  const app = await getEmbeddedFastify();
   const headers: Record<string, string> = {};
   const cookie = request.headers.get('cookie');
   if (cookie) headers.cookie = cookie;
@@ -117,8 +171,8 @@ async function proxyRequest(
   const search = request.nextUrl.search || '';
   const token = await resolveBearerToken(request);
 
-  // Use embedded Fastify directly when no external Fastify URL is configured (e.g. Netlify single-deploy)
-  if (!EXTERNAL_FASTIFY_URL) {
+  // Use embedded Fastify directly when no external Fastify URL is configured or recently unreachable
+  if (!EXTERNAL_FASTIFY_URL || Date.now() < externalFastifyUnavailableUntil) {
     try {
       return await handleWithEmbeddedFastify(request, apiPath, search, token);
     } catch (err) {
@@ -173,6 +227,8 @@ async function proxyRequest(
       headers: resHeaders,
     });
   } catch {
+    // Cache connection failure briefly so single-port deployments don't retry ECONNREFUSED on every request
+    externalFastifyUnavailableUntil = Date.now() + 30_000;
     // Graceful fallback to embedded Fastify if external port isn't running
     try {
       return await handleWithEmbeddedFastify(request, apiPath, search, token);

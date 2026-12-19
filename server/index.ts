@@ -21,6 +21,7 @@ if (typeof process.loadEnvFile === 'function' && process.env.NODE_ENV !== 'test'
 export function buildFastifyApp(customStore?: DataStore, customVerifier?: AuthTokenVerifier) {
   const app = Fastify({ logger: false });
   const sseClients = new Set<FastifyReply>();
+  const eventSubscribers = new Set<(payload: string) => void>();
 
   const broadcastEvent = (ev: { type: string; zoneId?: string }) => {
     const payload = `data: ${JSON.stringify({ ...ev, timestamp: new Date().toISOString() })}\n\n`;
@@ -31,6 +32,20 @@ export function buildFastifyApp(customStore?: DataStore, customVerifier?: AuthTo
         sseClients.delete(client);
       }
     }
+    for (const subscriber of eventSubscribers) {
+      try {
+        subscriber(payload);
+      } catch {
+        eventSubscribers.delete(subscriber);
+      }
+    }
+  };
+
+  const subscribeEvents = (fn: (payload: string) => void) => {
+    eventSubscribers.add(fn);
+    return () => {
+      eventSubscribers.delete(fn);
+    };
   };
 
   let store: DataStore;
@@ -58,7 +73,7 @@ export function buildFastifyApp(customStore?: DataStore, customVerifier?: AuthTo
 
   registerApiRoutes(app, store, sseClients, customVerifier);
 
-  return { app, store };
+  return { app, store, subscribeEvents };
 }
 
 async function start() {
